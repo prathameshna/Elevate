@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Modal,
   Pressable,
@@ -57,6 +57,7 @@ export default function AlarmMainScreen() {
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const [showInfoDialog, setShowInfoDialog] = useState(false);
   const [infoMessage, setInfoMessage] = useState('');
+  const [countdownTick, setCountdownTick] = useState(0);
 
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
@@ -65,14 +66,20 @@ export default function AlarmMainScreen() {
     Inter_700Bold,
   });
 
+  useEffect(() => {
+    const timer = setInterval(() => setCountdownTick((tick) => tick + 1), 30000);
+    return () => clearInterval(timer);
+  }, []);
+
   if (!fontsLoaded) return null;
 
-  const anyEnabled = alarms.some((a) => a.enabled);
+  const anyEnabled = alarms.some((alarm) => alarm.enabled);
   const nextAlarm = getNextEnabledAlarm(alarms);
-
   const countdownText = anyEnabled && nextAlarm
     ? calculateCountdownText(nextAlarm.hour, nextAlarm.minute, nextAlarm.period)
     : 'All alarms are off';
+
+  void countdownTick;
 
   const handleCardPress = (id: string) => {
     setEditingAlarm(id);
@@ -84,23 +91,23 @@ export default function AlarmMainScreen() {
     router.push('/alarm-edit');
   };
 
-  const handleNavPress = (label: string) => {
-    if (label === 'Home') {
-      router.push('/');
-      return;
-    }
-    setActiveTab(label);
-  };
-
   const handleDeleteDisabledSelect = () => {
     setShowMenu(false);
-    const disabledCount = alarms.filter((a) => !a.enabled).length;
+    const disabledCount = alarms.filter((alarm) => !alarm.enabled).length;
     if (disabledCount === 0) {
       setInfoMessage('There are no disabled alarms to delete.');
       setShowInfoDialog(true);
       return;
     }
     setShowConfirmDialog(true);
+  };
+
+  const handleNavPress = (label: string) => {
+    if (label === 'Home') {
+      router.push('/');
+      return;
+    }
+    setActiveTab(label);
   };
 
   const handleConfirmDelete = () => {
@@ -120,6 +127,37 @@ export default function AlarmMainScreen() {
           />
         )}
 
+        <View style={styles.topBar}>
+          <View style={styles.menuWrapper}>
+            <Pressable
+              accessibilityLabel="More options"
+              onPress={() => setShowMenu((prev) => !prev)}
+              style={({ pressed }) => [
+                styles.threeDotBtn,
+                pressed && styles.threeDotPressed,
+              ]}
+              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+            >
+              <EllipsisVertical size={20} color={colors.secondary} strokeWidth={2} />
+            </Pressable>
+
+            {showMenu && (
+              <View style={styles.dropdownMenu}>
+                <Pressable
+                  accessibilityLabel="Delete disabled alarms"
+                  onPress={handleDeleteDisabledSelect}
+                  style={({ pressed }) => [
+                    styles.dropdownItem,
+                    pressed && styles.dropdownItemPressed,
+                  ]}
+                >
+                  <Text style={styles.dropdownText}>Delete Disabled Alarms</Text>
+                </Pressable>
+              </View>
+            )}
+          </View>
+        </View>
+
         <ScrollView
           contentContainerStyle={[
             styles.content,
@@ -127,42 +165,7 @@ export default function AlarmMainScreen() {
           ]}
           showsVerticalScrollIndicator={false}
         >
-          {/* BEGIN: AlarmSummaryCard */}
-          <View style={styles.summaryCard}>
-            <View style={styles.summaryContent}>
-              <Text style={styles.summaryCountdown}>{countdownText}</Text>
-            </View>
-
-            <View style={styles.menuWrapper}>
-              <Pressable
-                accessibilityLabel="More options"
-                onPress={() => setShowMenu((prev) => !prev)}
-                style={({ pressed }) => [
-                  styles.threeDotBtn,
-                  pressed && styles.threeDotPressed,
-                ]}
-                hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-              >
-                <EllipsisVertical size={20} color={colors.secondary} strokeWidth={2} />
-              </Pressable>
-
-              {showMenu && (
-                <View style={styles.dropdownMenu}>
-                  <Pressable
-                    accessibilityLabel="Delete disabled alarms"
-                    onPress={handleDeleteDisabledSelect}
-                    style={({ pressed }) => [
-                      styles.dropdownItem,
-                      pressed && styles.dropdownItemPressed,
-                    ]}
-                  >
-                    <Text style={styles.dropdownText}>Delete Disabled Alarms</Text>
-                  </Pressable>
-                </View>
-              )}
-            </View>
-          </View>
-          {/* END: AlarmSummaryCard */}
+          <Text style={styles.summaryCountdown}>{countdownText}</Text>
 
           {/* BEGIN: AlarmList */}
           <View style={styles.alarmList}>
@@ -398,31 +401,17 @@ const styles = StyleSheet.create({
     flex: 1,
     position: 'relative',
   },
-  content: {
+  topBar: {
+    height: 52,
     paddingHorizontal: spacing.page,
-    paddingTop: 16,
-  },
-  summaryCard: {
-    backgroundColor: colors.surface,
-    borderRadius: 20,
-    paddingVertical: 18,
-    paddingHorizontal: 20,
-    borderWidth: 1,
-    borderColor: colors.border,
-    shadowColor: '#171715',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-    elevation: 2,
+    paddingTop: 8,
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 16,
+    justifyContent: 'flex-end',
     zIndex: 40,
   },
-  summaryContent: {
-    flex: 1,
-    paddingRight: 12,
+  content: {
+    paddingHorizontal: spacing.page,
+    paddingTop: 8,
   },
   summaryCountdown: {
     fontFamily: 'Inter_700Bold',
@@ -430,6 +419,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
     letterSpacing: -0.3,
     lineHeight: 26,
+    marginBottom: 16,
   },
   menuWrapper: {
     position: 'relative',
@@ -478,7 +468,7 @@ const styles = StyleSheet.create({
   },
   menuBackdrop: {
     ...StyleSheet.absoluteFill,
-    zIndex: 0,
+    zIndex: 30,
   },
   alarmList: {
     gap: 12,

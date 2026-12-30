@@ -61,8 +61,7 @@
 <main class="w-full flex flex-col flex-1">
 <!-- BEGIN: TopBar -->
 <!-- App Header: Brand title and options icon -->
-<header class="flex items-center justify-between pt-2 pb-6 relative" data-purpose="top-navigation">
-<h1 class="text-[28px] font-extrabold tracking-tight text-text-primary">SuperAlarm</h1>
+<header class="flex items-center justify-end pt-2 pb-6 relative" data-purpose="top-navigation">
 <div class="relative" id="options-menu-wrapper"><button aria-expanded="true" aria-haspopup="true" aria-label="More options" class="w-10 h-10 flex items-center justify-center rounded-full text-text-primary hover:bg-black/5 active:bg-black/10 transition-colors" data-purpose="more-options-button" id="more-options-btn" onclick="const menu = document.getElementById('options-dropdown'); const isHidden = menu.classList.contains('hidden'); menu.classList.toggle('hidden'); this.setAttribute('aria-expanded', isHidden);" type="button"><svg aria-hidden="true" class="w-5 h-5 text-text-primary" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="12" cy="19" r="2"></circle></svg></button><div class="absolute right-0 top-12 z-40 w-48 bg-surface-card rounded-[22px] border border-stone-200/60 shadow-card py-2 flex flex-col" data-purpose="options-dropdown-menu" id="options-dropdown" role="menu"><button class="w-full flex items-center gap-3 px-4 py-2.5 text-[14px] font-semibold text-text-primary hover:bg-black/5 transition-colors text-left" role="menuitem" type="button"><svg aria-hidden="true" class="w-4 h-4 text-text-secondary" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path><line x1="12" x2="12" y1="2" y2="12"></line></svg><span class="">Disable alarms</span></button></div></div>
 </header>
 <!-- END: TopBar -->
