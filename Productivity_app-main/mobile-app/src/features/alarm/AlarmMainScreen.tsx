@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  Image,
   Modal,
   Pressable,
   ScrollView,
@@ -9,7 +8,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useIsFocused, useRouter } from 'expo-router';
 import {
   useFonts,
   Inter_400Regular,
@@ -26,7 +25,8 @@ import {
   Hourglass,
   Plus,
 } from 'lucide-react-native';
-import avatarImage from '@/assests/raw/avtar.png';
+import { AssistantAvatar } from '@/features/assistant/AssistantAvatar';
+import { useAssistantConfiguration } from '@/features/assistant/AssistantConfigurationContext';
 import { colors, spacing } from '@/theme/tokens';
 import {
   calculateCountdownText,
@@ -48,7 +48,9 @@ const navIcons = {
 
 export default function AlarmMainScreen() {
   const router = useRouter();
+  const isFocused = useIsFocused();
   const insets = useSafeAreaInsets();
+  const { configuration } = useAssistantConfiguration();
   const alarms = useAlarms();
   const [activeTab, setActiveTab] = useState('Alarm');
   const [showMenu, setShowMenu] = useState(false);
@@ -248,8 +250,8 @@ export default function AlarmMainScreen() {
         {/* BEGIN: BottomNavigationFooter */}
         <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 8) }]}>
           <Svg pointerEvents="none" style={styles.footerSvg} viewBox="0 0 400 76" preserveAspectRatio="none">
-            <Path d="M0 0H130C148 0 156 8 164 22C173 38 184 46 200 46C216 46 227 38 236 22C244 8 252 0 270 0H400V76H0V0Z" fill={colors.surface} />
-            <Path d="M0 0H130C148 0 156 8 164 22C173 38 184 46 200 46C216 46 227 38 236 22C244 8 252 0 270 0H400" stroke={colors.border} strokeWidth={1} fill="none" />
+            <Path d="M0 0H120C140 0 148 10 158 25C168 42 184 50 200 50C216 50 232 42 242 25C252 10 260 0 280 0H400V76H0V0Z" fill={colors.surface} />
+            <Path d="M0 0H120C140 0 148 10 158 25C168 42 184 50 200 50C216 50 232 42 242 25C252 10 260 0 280 0H400" stroke={colors.border} strokeWidth={1} fill="none" />
           </Svg>
 
           <View style={styles.navGroup}>
@@ -263,12 +265,15 @@ export default function AlarmMainScreen() {
             ))}
           </View>
 
-          <Pressable
-            accessibilityLabel="Cadence Voice Assistant"
-            style={({ pressed }) => [styles.aiButton, pressed && styles.pressed]}
-          >
-            <Image source={avatarImage} style={styles.aiAvatar} resizeMode="contain" />
-          </Pressable>
+          <View style={styles.aiButton}>
+            <AssistantAvatar
+              configuration={configuration}
+              size={96.2}
+              animated={isFocused}
+              onPress={() => router.push('/assistant')}
+              accessibilityLabel={`${configuration.name}, AI assistant`}
+            />
+          </View>
 
           <View style={styles.navGroup}>
             {navItems.slice(2).map((item) => (
@@ -597,6 +602,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     zIndex: 4,
     paddingHorizontal: 6,
+    overflow: 'visible',
   },
   footerSvg: {
     position: 'absolute',
@@ -607,17 +613,14 @@ const styles = StyleSheet.create({
     height: 74,
   },
   aiButton: {
-    width: 72,
-    height: 72,
+    width: 96.2,
+    height: 96.2,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: -46,
+    marginTop: -56,
     zIndex: 5,
-  },
-  aiAvatar: {
-    width: 126,
-    height: 113,
-    borderRadius: 57,
+    elevation: 6,
+    overflow: 'visible',
   },
   navGroup: {
     flex: 1,

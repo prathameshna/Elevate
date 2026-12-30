@@ -23,7 +23,8 @@ import {
   BarChart2,
   Award,
   CheckCircle2,
-  Gift
+  Gift,
+  Bot,
 } from 'lucide-react-native';
 import { colors, radii, spacing } from '@/theme/tokens';
 
@@ -78,6 +79,22 @@ export default function ProfileScreen() {
 
         {/* Settings Sections */}
         <View style={s.sectionsContainer}>
+
+          <View style={s.section}>
+            <Text style={s.sectionTitle}>AI Assistant</Text>
+            <View style={s.card}>
+              <Pressable onPress={() => router.push('/assistant-settings')} style={({ pressed }) => [s.row, pressed && s.rowPressed]} accessibilityRole="button">
+                <View style={s.rowLeft}>
+                  <Bot size={20} color={colors.secondary} strokeWidth={1.8} />
+                  <View style={s.rowMultiline}>
+                    <Text style={s.rowLabel}>AI Assistant</Text>
+                    <Text style={s.assistantHint}>Appearance, motion and voice</Text>
+                  </View>
+                </View>
+                <ChevronRight size={16} color="#9E9F99" strokeWidth={2.2} />
+              </Pressable>
+            </View>
+          </View>
           
           {/* Section 1: ACCOUNT */}
           <View style={s.section}>
@@ -310,6 +327,13 @@ const s = StyleSheet.create({
   rowMultiline: {
     flexDirection: 'column',
     justifyContent: 'center',
+  },
+  assistantHint: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 11,
+    color: '#777872',
+    marginLeft: 14,
+    marginTop: 3,
   },
   divider: {
     height: 1,

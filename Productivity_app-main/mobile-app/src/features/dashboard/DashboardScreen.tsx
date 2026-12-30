@@ -1,8 +1,8 @@
 import { useFonts, Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
 import { useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useIsFocused, useRouter } from 'expo-router';
 import { AlarmClock, ArrowUpRight, CircleCheck, FileText, FolderOpen, House, Hourglass, Newspaper, NotebookPen } from 'lucide-react-native';
 import Svg, { Path } from 'react-native-svg';
 import { CadenceMark } from '@/components/CadenceMark';
@@ -10,7 +10,8 @@ import { SurfaceCard } from '@/components/SurfaceCard';
 import { featureCards, navItems } from './dashboardData';
 import { colors, radii, spacing } from '@/theme/tokens';
 import { useAlarm, formatAlarmTime } from '@/features/alarm/alarmState';
-import avatarImage from '@/assests/raw/avtar.png';
+import { AssistantAvatar } from '@/features/assistant/AssistantAvatar';
+import { useAssistantConfiguration } from '@/features/assistant/AssistantConfigurationContext';
 
 const icons = { alarm: AlarmClock, hourglass: Hourglass, 'notebook-pen': NotebookPen, newspaper: Newspaper };
 const navIcons = { house: House, alarm: AlarmClock, 'circle-check': CircleCheck, hourglass: Hourglass };
@@ -31,7 +32,9 @@ function formatDashboardDate(date: Date) {
 
 export default function DashboardScreen() {
   const router = useRouter();
+  const isFocused = useIsFocused();
   const alarm = useAlarm();
+  const { configuration } = useAssistantConfiguration();
   const [activeTab, setActiveTab] = useState('Home');
   const [now] = useState(() => new Date());
   const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold });
@@ -93,13 +96,13 @@ export default function DashboardScreen() {
 
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 8) }]}>
         <Svg pointerEvents="none" style={styles.footerSvg} viewBox="0 0 400 76" preserveAspectRatio="none">
-          <Path d="M0 0H130C148 0 156 8 164 22C173 38 184 46 200 46C216 46 227 38 236 22C244 8 252 0 270 0H400V76H0V0Z" fill={colors.surface} />
-          <Path d="M0 0H130C148 0 156 8 164 22C173 38 184 46 200 46C216 46 227 38 236 22C244 8 252 0 270 0H400" stroke={colors.border} strokeWidth={1} fill="none" />
+          <Path d="M0 0H120C140 0 148 10 158 25C168 42 184 50 200 50C216 50 232 42 242 25C252 10 260 0 280 0H400V76H0V0Z" fill={colors.surface} />
+          <Path d="M0 0H120C140 0 148 10 158 25C168 42 184 50 200 50C216 50 232 42 242 25C252 10 260 0 280 0H400" stroke={colors.border} strokeWidth={1} fill="none" />
         </Svg>
         <View style={styles.navGroup}>{navItems.slice(0, 2).map((item) => <NavItem key={item.label} item={item} active={activeTab === item.label} onPress={handleNavPress} />)}</View>
-        <Pressable accessibilityLabel="Cadence Voice Assistant" style={({ pressed }) => [styles.aiButton, pressed && styles.pressed]}>
-          <Image source={avatarImage} style={styles.aiAvatar} resizeMode="contain" />
-        </Pressable>
+        <View style={styles.aiButton}>
+          <AssistantAvatar configuration={configuration} size={96.2} animated={isFocused} onPress={() => router.push('/assistant')} accessibilityLabel={`${configuration.name}, AI assistant`} />
+        </View>
         <View style={styles.navGroup}>{navItems.slice(2).map((item) => <NavItem key={item.label} item={item} active={activeTab === item.label} onPress={handleNavPress} />)}</View>
       </View>
     </SafeAreaView>
@@ -153,10 +156,9 @@ const styles = StyleSheet.create({
   synced: { marginLeft: 'auto', backgroundColor: colors.surfaceContainer },
   figmaMark: { width: 12, height: 12, flexDirection: 'row', flexWrap: 'wrap', gap: 1 },
   navGroup: { flex: 1, flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'center', height: 76 },
-  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, minHeight: 76, flexDirection: 'row', alignItems: 'center', zIndex: 4, paddingHorizontal: 6 },
+  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, minHeight: 76, flexDirection: 'row', alignItems: 'center', zIndex: 4, paddingHorizontal: 6, overflow: 'visible' },
   footerSvg: { position: 'absolute', top: 5, left: 6, right: 5, width: '100%', height: 74 },
-  aiButton: { width: 72, height: 72, alignItems: 'center', justifyContent: 'center', marginTop: -46, zIndex: 5 },
-  aiAvatar: { width: 126, height: 113, borderRadius: 57 },
+  aiButton: { width: 96.2, height: 96.2, alignItems: 'center', justifyContent: 'center', marginTop: -56, zIndex: 5, elevation: 6, overflow: 'visible' },
   navItem: { width: 48, alignItems: 'center', justifyContent: 'center', gap: 3 },
   navLabel: { color: colors.secondary, fontFamily: 'Inter_500Medium', fontSize: 11, lineHeight: 14 },
   navActive: { color: colors.ink, fontFamily: 'Inter_600SemiBold' },

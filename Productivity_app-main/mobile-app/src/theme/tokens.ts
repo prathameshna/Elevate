@@ -37,3 +37,18 @@ export const radii = {
   control: 999,
   pill: 9999,
 } as const;
+
+export const assistantPalette = {
+  ink: '#292D32',
+  body: {
+    Porcelain: '#DAD7D0', Ivory: '#E3DFD5', Stone: '#B4B5AF', Sage: '#819C89',
+    Ocean: '#7898B1', Sand: '#B7A083', Graphite: '#444B50', Peach: '#C89D87',
+  },
+  bodyDark: {
+    Porcelain: '#BCBAB3', Ivory: '#C8C3B8', Stone: '#91938D', Sage: '#64816E',
+    Ocean: '#5D7C95', Sand: '#917B61', Graphite: '#747C81', Peach: '#9B7462',
+  },
+  light: { background: '#FAF9F6', card: '#FFFFFF', soft: '#EFEFEB', border: '#E6E4DD', ink: '#1B1C1A', muted: '#73746D' },
+  dark: { background: '#171917', card: '#222522', soft: '#343834', border: '#3A3E39', ink: '#F5F3EE', muted: '#B4B7B0' },
+  ripple: '#C9D2C8', speakingRipple: '#A8BDCF',
+} as const;

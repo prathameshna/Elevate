@@ -7,6 +7,7 @@ import {
   Inter_600SemiBold,
   Inter_700Bold,
 } from '@expo-google-fonts/inter';
+import { AssistantConfigurationProvider } from '@/features/assistant/AssistantConfigurationContext';
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
@@ -21,9 +22,9 @@ export default function RootLayout() {
   }
 
   return (
-    <>
+    <AssistantConfigurationProvider>
       <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false }} />
-    </>
+    </AssistantConfigurationProvider>
   );
 }
