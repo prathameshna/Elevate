@@ -1,9 +1,9 @@
-import { useState, useCallback } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
+  PanResponder,
   Pressable,
   ScrollView,
   StyleSheet,
-  Switch,
   Text,
   View,
 } from 'react-native';
@@ -164,11 +164,46 @@ function ChipIcon({ icon, active }: { icon: MoodChip['icon']; active: boolean })
 // Rendered as a visual-only track + thumb via View composition
 // ---------------------------------------------------------------------------
 function VolumeSlider({ value, onChange }: { value: number; onChange: (v: number) => void }) {
-  // value: 0–100
   const pct = value / 100;
+  const [trackWidth, setTrackWidth] = useState(0);
+  const [trackPageX, setTrackPageX] = useState(0);
+
+  const updateFromPosition = useCallback((locationX: number) => {
+    if (trackWidth <= 0) return;
+    const nextValue = Math.round((locationX / trackWidth) * 100);
+    onChange(Math.max(0, Math.min(100, nextValue)));
+  }, [onChange, trackWidth]);
+
+  const updateFromEvent = useCallback((event: any) => {
+    const nativeEvent = event.nativeEvent;
+    const locationX = typeof nativeEvent.locationX === 'number'
+      ? nativeEvent.locationX
+      : typeof nativeEvent.pageX === 'number'
+        ? nativeEvent.pageX - trackPageX
+        : null;
+
+    if (locationX !== null) updateFromPosition(locationX);
+  }, [trackPageX, updateFromPosition]);
+
+  const panResponder = useMemo(() => PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onMoveShouldSetPanResponder: () => true,
+    onPanResponderTerminationRequest: () => false,
+    onPanResponderGrant: updateFromEvent,
+    onPanResponderMove: updateFromEvent,
+  }), [updateFromEvent]);
 
   return (
-    <View style={slStyles.sliderContainer}>
+    <View
+      style={slStyles.sliderContainer}
+      onLayout={(event) => {
+        setTrackWidth(event.nativeEvent.layout.width);
+        (event.currentTarget as any)?.measure?.((_x: number, _y: number, _width: number, _height: number, pageX: number) => {
+          setTrackPageX(pageX);
+        });
+      }}
+      {...panResponder.panHandlers}
+    >
       {/* Background track */}
       <View style={slStyles.track}>
         {/* Filled portion */}
@@ -180,24 +215,38 @@ function VolumeSlider({ value, onChange }: { value: number; onChange: (v: number
       <View
         style={[
           slStyles.thumb,
-          { left: `${pct * 100}%` as any },
+          { left: trackWidth * pct },
         ]}
         pointerEvents="none"
       />
-      {/* Touch overlay: split into decrease / increase areas */}
-      <View style={slStyles.touchOverlay} pointerEvents="box-none">
-        <Pressable
-          style={{ flex: value, minWidth: 0 }}
-          onPress={() => onChange(Math.max(0, value - 10))}
-          accessibilityLabel="Decrease volume"
-        />
-        <Pressable
-          style={{ flex: 100 - value, minWidth: 0 }}
-          onPress={() => onChange(Math.min(100, value + 10))}
-          accessibilityLabel="Increase volume"
-        />
-      </View>
     </View>
+  );
+}
+
+function AlarmToggle({
+  value,
+  onValueChange,
+  accessibilityLabel,
+}: {
+  value: boolean;
+  onValueChange: (value: boolean) => void;
+  accessibilityLabel: string;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ checked: value }}
+      onPress={() => onValueChange(!value)}
+      style={[slStyles.toggleTrack, value ? slStyles.toggleTrackOn : slStyles.toggleTrackOff]}
+    >
+      <View
+        style={[
+          slStyles.toggleThumb,
+          value ? slStyles.toggleThumbOn : slStyles.toggleThumbOff,
+        ]}
+      />
+    </Pressable>
   );
 }
 
@@ -239,9 +288,36 @@ const slStyles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 2,
   },
-  touchOverlay: {
-    ...StyleSheet.absoluteFill,
-    flexDirection: 'row',
+  toggleTrack: {
+    width: 48,
+    height: 28,
+    borderRadius: 14,
+    padding: 3,
+    justifyContent: 'center',
+  },
+  toggleTrackOn: {
+    backgroundColor: '#FFD026',
+  },
+  toggleTrackOff: {
+    backgroundColor: colors.border,
+  },
+  toggleThumb: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.15,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  toggleThumbOn: {
+    alignSelf: 'flex-end',
+    backgroundColor: colors.ink,
+  },
+  toggleThumbOff: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#FFFFFF',
   },
 });
 
@@ -299,12 +375,9 @@ export default function SoundScreen() {
         {/* Enable Sound Card */}
         <View style={s.card}>
           <Text style={s.cardLabel}>Enable Sound</Text>
-          <Switch
+          <AlarmToggle
             value={soundEnabled}
             onValueChange={setSoundEnabled}
-            trackColor={{ false: colors.border, true: BRAND }}
-            thumbColor="#FFFFFF"
-            ios_backgroundColor={colors.border}
             accessibilityLabel="Enable sound toggle"
           />
         </View>
@@ -407,12 +480,9 @@ export default function SoundScreen() {
         {/* Gradually increase volume row */}
         <View style={s.gradualRow}>
           <Text style={s.gradualLabel}>Gradually increase volume</Text>
-          <Switch
+          <AlarmToggle
             value={gradualVolume}
             onValueChange={setGradualVolume}
-            trackColor={{ false: colors.border, true: '#E66A1F' }}
-            thumbColor="#FFFFFF"
-            ios_backgroundColor={colors.border}
             accessibilityLabel="Gradually increase volume toggle"
           />
         </View>
@@ -466,8 +536,8 @@ const s = StyleSheet.create({
   // ── Body scroll ──────────────────────────────────────────────
   body: {
     paddingHorizontal: spacing.page,
-    paddingTop: 16,
-    gap: 16,
+    paddingTop: 12,
+    gap: 12,
   },
 
   // ── Enable card ──────────────────────────────────────────────
@@ -476,8 +546,8 @@ const s = StyleSheet.create({
     borderColor: colors.border,
     borderWidth: 1,
     borderRadius: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -489,7 +559,7 @@ const s = StyleSheet.create({
   },
   cardLabel: {
     fontFamily: 'Inter_500Medium',
-    fontSize: 16,
+    fontSize: 15,
     color: colors.ink,
     letterSpacing: -0.1,
   },
@@ -497,19 +567,19 @@ const s = StyleSheet.create({
   // ── Tabs ─────────────────────────────────────────────────────
   tabsRow: {
     flexDirection: 'row',
-    gap: 28,
+    gap: 24,
     borderBottomWidth: 1,
     borderBottomColor: `${colors.border}CC`,
     paddingHorizontal: 4,
     marginTop: 4,
   },
   tabItem: {
-    paddingBottom: 10,
+    paddingBottom: 8,
     position: 'relative',
   },
   tabLabel: {
     fontFamily: 'Inter_500Medium',
-    fontSize: 15,
+    fontSize: 14,
     color: colors.secondary,
     letterSpacing: -0.1,
   },
@@ -530,17 +600,17 @@ const s = StyleSheet.create({
   // ── Mood chips ───────────────────────────────────────────────
   chipsRow: {
     flexDirection: 'row',
-    gap: 10,
-    paddingVertical: 4,
+    gap: 6,
+    paddingVertical: 2,
     paddingHorizontal: 0,
   },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 12,
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 10,
     shadowColor: '#171715',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.04,
@@ -559,7 +629,7 @@ const s = StyleSheet.create({
   },
   chipLabel: {
     fontFamily: 'Inter_500Medium',
-    fontSize: 14,
+    fontSize: 12,
     color: colors.secondary,
     letterSpacing: -0.1,
   },
@@ -572,13 +642,13 @@ const s = StyleSheet.create({
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 16,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
+    borderRadius: 14,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 10,
+    gap: 8,
     shadowColor: '#171715',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.04,
@@ -590,7 +660,7 @@ const s = StyleSheet.create({
   },
   randomBtnLabel: {
     fontFamily: 'Inter_600SemiBold',
-    fontSize: 15,
+    fontSize: 14,
     color: colors.ink,
     letterSpacing: -0.2,
   },
@@ -612,15 +682,15 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingVertical: 16,
+    paddingHorizontal: 18,
+    paddingVertical: 12,
   },
   listItemPressed: {
     backgroundColor: '#F4F2EC',
   },
   listItemLabel: {
     fontFamily: 'Inter_500Medium',
-    fontSize: 15,
+    fontSize: 14,
     color: colors.ink,
     letterSpacing: -0.2,
   },
@@ -644,8 +714,8 @@ const s = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: colors.border,
     paddingHorizontal: spacing.page,
-    paddingTop: 16,
-    gap: 12,
+    paddingTop: 12,
+    gap: 8,
     shadowColor: '#171715',
     shadowOffset: { width: 0, height: -4 },
     shadowOpacity: 0.04,
@@ -659,7 +729,7 @@ const s = StyleSheet.create({
   },
   gradualLabel: {
     fontFamily: 'Inter_500Medium',
-    fontSize: 15,
+    fontSize: 14,
     color: colors.ink,
     letterSpacing: -0.1,
     flex: 1,
@@ -668,9 +738,9 @@ const s = StyleSheet.create({
   volumeRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    paddingTop: 4,
-    paddingBottom: 4,
+    gap: 10,
+    paddingTop: 2,
+    paddingBottom: 2,
   },
 
   // ── Utilities ────────────────────────────────────────────────

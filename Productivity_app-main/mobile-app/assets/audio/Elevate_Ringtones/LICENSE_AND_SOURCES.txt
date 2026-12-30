@@ -1,0 +1,14 @@
+ELEVATE ORIGINAL RINGTONES - PROVENANCE AND USAGE
+
+All audio was created for this request via procedural digital synthesis of mathematical waveforms, original note patterns and generated noise. No external recordings or samples were used. Titles are descriptive names for new alternatives, not claims to reproduce existing app ringtones or songs.
+
+As between OpenAI and the requesting user, the user owns the output to the extent permitted by applicable law under the applicable OpenAI terms. Intended for use, editing, bundling and redistribution in personal or commercial applications with no third-party audio license or attribution requirement identified. No guarantee of copyrightability, exclusivity or absence of third-party claims is made. This is not third-party CC0 certification.
+
+OPTIONAL EXTERNAL CC0 SOURCES (not included in ZIP):
+Kenney Digital Audio: https://kenney.nl/assets/digital-audio
+Freesound alarm clock by hookhead: https://freesound.org/people/hookhead/sounds/13613/
+Freesound Bright Bell by Qvantor: https://freesound.org/people/Qvantor/sounds/879796/
+Freesound Beep 1 sec by austin1234575: https://freesound.org/people/austin1234575/sounds/213795/
+Freesound FAQ: https://freesound.org/help/faq/
+CC0 deed: https://creativecommons.org/publicdomain/zero/1.0/
+Verify each external file license before adding it.
